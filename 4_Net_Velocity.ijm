@@ -49,16 +49,46 @@ for (fileIndex = 0; fileIndex < Kymolist.length; fileIndex++) {
 
         kymoFile = Kymolist[fileIndex];
 
-        suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
-
-        if (suffixStart == -1) {
-            print("Could not parse kymograph filename:");
-            print(kymoFile);
-            continue;
-        }
-
-        base = substring(kymoFile, 0, suffixStart);
-        base = replace(base, "_Neurite", ".tif_Neurite");
+		// Parse either old or new kymograph naming convention
+		if (indexOf(kymoFile, " (Projected Kymograph)") != -1) {
+		
+		    // Original KymoAnalyzer naming
+		    suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
+		    base = substring(kymoFile, 0, suffixStart);
+		
+		} else if (endsWith(kymoFile, "_kymograph.tif")) {
+		
+		    // New pipeline naming
+		    base = replace(kymoFile, "_kymograph.tif", "");
+		
+		} else if (endsWith(kymoFile, "_kymograph.tiff")) {
+		
+		    // New pipeline naming (.tiff)
+		    base = replace(kymoFile, "_kymograph.tiff", "");
+		
+		} else {
+		
+		    print("Could not parse kymograph filename:");
+		    print(kymoFile);
+		    continue;
+		}
+		
+		// Restore original straightened image name
+		originalFile1 = base + ".tif";
+		originalFile2 = replace(base, "_Neurite", ".tif_Neurite") + ".tif";
+		
+		if (File.exists(OriginalInput + originalFile1)) {
+		    originalFile = originalFile1;
+		} else if (File.exists(OriginalInput + originalFile2)) {
+		    originalFile = originalFile2;
+		} else {
+		    print("Could not find original straightened file for:");
+		    print(kymoFile);
+		    print("Tried:");
+		    print(OriginalInput + originalFile1);
+		    print(OriginalInput + originalFile2);
+		    continue;
+		}
 
         cpRoiFile = "CP_" + kymoFile;
         cpRoiFile = replace(cpRoiFile, ".tif", ".zip");
@@ -66,7 +96,7 @@ for (fileIndex = 0; fileIndex < Kymolist.length; fileIndex++) {
 
         if (File.exists(RoiInput + cpRoiFile)) {
             print("Processing: " + kymoFile);
-            NetCargoPopulationFlat(kymoFile, cpRoiFile, base);
+            NetCargoPopulationFlat(kymoFile, cpRoiFile, base, originalFile);
         } else {
             print("Missing CP ROI file for:");
             print(kymoFile);
@@ -77,11 +107,11 @@ for (fileIndex = 0; fileIndex < Kymolist.length; fileIndex++) {
 }
 
 //-------------FUNCTION TO CALCULATE THE CARGO POPULATION-----------------
-function NetCargoPopulationFlat(file1, file2, base){
+function NetCargoPopulationFlat(file1, file2, base, originalFile){
 	// resets ROI Manager
 	roiManager("Reset");
 	// open kymograph and saved ROIs (tracks)
-	originalFile = base + ".tif";
+	//originalFile = base + ".tif";
 
 	open(OriginalInput + originalFile);
 	

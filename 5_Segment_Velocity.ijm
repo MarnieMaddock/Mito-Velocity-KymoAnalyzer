@@ -86,18 +86,50 @@ for (fileIndex = 0; fileIndex < KymoList.length; fileIndex++) {
 
         kymoFile = KymoList[fileIndex];
 
-        suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
+		// Parse either old or new kymograph naming convention
+		if (indexOf(kymoFile, " (Projected Kymograph)") != -1) {
+		
+		    // Original KymoAnalyzer naming
+		    suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
+		    base = substring(kymoFile, 0, suffixStart);
+		
+		} else if (endsWith(kymoFile, "_kymograph.tif")) {
+		
+		    // New pipeline naming
+		    base = replace(kymoFile, "_kymograph.tif", "");
+		
+		} else if (endsWith(kymoFile, "_kymograph.tiff")) {
+		
+		    // New pipeline naming (.tiff)
+		    base = replace(kymoFile, "_kymograph.tiff", "");
+		
+		} else {
+		
+		    print("Could not parse kymograph filename:");
+		    print(kymoFile);
+		    continue;
+		}
+		
+		// Determine the original straightened neurite filename.
+		// Support both the original KymoAnalyzer naming and the newer pipeline naming.
+		
+		originalFile1 = base + ".tif";
+		originalFile2 = replace(base, "_Neurite", ".tif_Neurite") + ".tif";
+		
+		if (File.exists(OriginalInput + originalFile1)) {
+		    originalFile = originalFile1;
+		} else if (File.exists(OriginalInput + originalFile2)) {
+		    originalFile = originalFile2;
+		} else {
+		    print("Could not find original straightened file for:");
+		    print(kymoFile);
+		    print("Tried:");
+		    print(originalFile1);
+		    print(originalFile2);
+		    continue;
+		}
 
-        if (suffixStart == -1) {
-            print("Could not parse kymograph filename:");
-            print(kymoFile);
-            continue;
-        }
-
-        base = substring(kymoFile, 0, suffixStart);
-        base = replace(base, "_Neurite", ".tif_Neurite");
-
-        originalFile = base + ".tif";
+        //originalFile = base + ".tif";
 
         cpRoiFile = "CP_" + baseName(kymoFile) + ".zip";
 
@@ -618,7 +650,7 @@ function SegmentalVelocities(name){
 	print(pauses,PD.length);
 	File.close(pauses);
 
-	pauses = File.open(outputPF + "PF_" + trackName + "_" + currentBase + ".txt");
+	pauses = File.open(outputPFperSec + "PFperSec_" + trackName + "_" + currentBase + ".txt");
 	print(pauses,PFperSec);
 	File.close(pauses);
 	//}

@@ -59,19 +59,31 @@ for (fileIndex = 0; fileIndex < Kymolist.length; fileIndex++) {
 
         kymoFile = Kymolist[fileIndex];
 
-		// Find where the kymograph suffix starts
-		suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
+		// Parse either naming convention
+		if (indexOf(kymoFile, " (Projected Kymograph)") != -1) {
 		
-		if (suffixStart == -1) {
+		    // Old KymoAnalyzer naming
+		    suffixStart = indexOf(kymoFile, " (Projected Kymograph)");
+		    base = substring(kymoFile, 0, suffixStart);
+		
+		} else if (endsWith(kymoFile, "_kymograph.tif")) {
+		
+		    // New pipeline naming
+		    base = replace(kymoFile, "_kymograph.tif", "");
+		
+		} else if (endsWith(kymoFile, "_kymograph.tiff")) {
+		
+		    // New pipeline naming (.tiff)
+		    base = replace(kymoFile, "_kymograph.tiff", "");
+		
+		} else {
+		
 		    print("Could not parse kymograph filename:");
 		    print(kymoFile);
 		    continue;
 		}
 		
-		// Keep only the original base name before " (Projected Kymograph)"
-		base = substring(kymoFile, 0, suffixStart);
-		
-		// Restore the original ROI filename pattern
+		// Restore original ROI filename pattern
 		base = replace(base, "_Neurite", ".tif_Neurite");
 		
 		roiFile = base + "_tracks.zip";

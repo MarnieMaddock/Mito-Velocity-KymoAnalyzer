@@ -181,16 +181,18 @@ function processFile(dir1, file){
 	    roiManager("Select", n);
 	    run("Line Width...", "line=" + lineWidth);
 		
-		// Define output name for straightened time stack
-	    outName = StackName + "_Neurite_" + (n + 1) + "_straightened_time_stack";
-	
+		outName = StackName + "_Neurite_" + (n + 1) + "_straightened_time_stack";
+
 		// Straighten the neurite across all time frames
-	    run("Straighten...", "title=" + outName + " line=" + lineWidth + " process");
-	
-	    // Save straightened series
-	    selectWindow(outName);
-	    saveAs("Tiff", resultsDir + StackName + "_Neurite_" + (n + 1) + "_series.tif");
-	
+		run("Straighten...", "line=" + lineWidth + " process");
+		
+		// The straightened stack becomes the active image.
+		// Rename it explicitly because newer Fiji versions ignore title= here.
+		rename(outName);
+		
+		// Save straightened series
+		saveAs("Tiff", resultsDir + StackName + "_Neurite_" + (n + 1) + "_series.tif");
+
 	    // Make montage
 	    count = nSlices();
 	    run("Duplicate...", "title=montage_source duplicate");
