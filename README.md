@@ -1,5 +1,7 @@
 # Mito-Velocity-KymoAnalyzer
 
+[![DOI](https://zenodo.org/badge/github/1272937366.svg)](https://doi.org/10.5281/zenodo.25820615)
+
 This workflow is adapted from the [KymoAanalyzer FIJI macros](https://github.com/encaladawebsite/KymoAnalyzer/tree/main/KymoAnalyzer_v1.01) developed by Neumann et al. for quantitative analysis of mitochondrial trafficking in neurons. This workflow was developed for Fiji/ImageJ and uses the KymographBuilder plugin to generate kymographs.
 
 Neumann S, Chassefeyre R, Campbell GE, Encalada SE. KymoAnalyzer: a software tool for the quantitative analysis of intracellular transport in neurons. Traffic. 2017 Jan;18(1):71-88. doi: 10.1111/tra.12456. Epub 2016 Dec 11. PMID: 27770501; PMCID: PMC5473519.
@@ -203,3 +205,7 @@ All outputs are organised within a single `Neurite_Tracks` directory structure.
 ### Summary
 
 The principal analytical calculations are derived from KymoAnalyzer. The modifications primarily affect image preprocessing, workflow automation, metadata handling, quality control and file organisation, while retaining the core trafficking metrics and classification logic.
+
+## Citation
+
+Zenodo: https://doi.org/10.5281/zenodo.25820615
